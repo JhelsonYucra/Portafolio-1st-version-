@@ -1,16 +1,89 @@
-# React + Vite
+# Portafolio — Jhelson Yucra
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portafolio técnico personal. Sitio estático en React + Vite, bilingüe (ES/EN), con
+enrutado del lado del cliente.
 
-Currently, two official plugins are available:
+**Demo:** https://jhelson-portfolio.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## React Compiler
+| Capa | Tecnología |
+|---|---|
+| UI | React 19 |
+| Enrutado | React Router 7 |
+| Build | Vite 7 |
+| Estilos | CSS puro con custom properties |
+| Lint | ESLint 9 (flat config) |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Sin librería de componentes ni framework CSS: el sistema visual completo son
+tokens en `src/index.css`.
 
-## Expanding the ESLint configuration
+## Estructura
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+src/
+├─ i18n/
+│  ├─ texts.js         ← textos ES/EN, stack y datos de proyectos
+│  ├─ LangContext.js   ← contexto + hook useLang
+│  └─ LangProvider.jsx ← estado del idioma, persistencia y sync de <html lang>
+├─ components/
+│  └─ ProjectCard.jsx
+├─ pages/
+│  ├─ Home.jsx
+│  ├─ Projects.jsx
+│  ├─ Contact.jsx
+│  └─ NotFound.jsx
+├─ App.jsx             ← navbar, rutas, footer
+├─ main.jsx
+└─ index.css
+```
+
+### Contenido
+
+Todo el texto visible y los proyectos viven en `src/i18n/texts.js`. Para añadir un
+proyecto basta con agregar un objeto al array `projects`; no hay que tocar ningún
+componente.
+
+```js
+{
+  id: "mi-proyecto",
+  featured: false,
+  title: { es: "...", en: "..." },
+  badge: null,
+  stack: ["Java", "Spring Boot"],
+  bullets: { es: ["..."], en: ["..."] },
+  github: "https://github.com/...",
+  demo: null,
+}
+```
+
+### Idioma
+
+`LangProvider` resuelve el idioma inicial en este orden: `localStorage` →
+idioma del navegador → `es`. En cada cambio actualiza el atributo `lang` de
+`<html>`, que es lo que leen los lectores de pantalla y los rastreadores.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # servidor de desarrollo
+npm run build    # build de producción en dist/
+npm run preview  # servir el build localmente
+npm run lint     # ESLint
+```
+
+## Despliegue
+
+El sitio usa `BrowserRouter`, así que el hosting debe reescribir todas las rutas a
+`index.html`. Sin eso, entrar directo a `/projects` o recargar ahí devuelve 404.
+
+- **Vercel** — `vercel.json` en la raíz (incluido)
+- **Netlify** — `public/_redirects` (incluido)
+- **GitHub Pages** — no soporta rewrites; requiere `HashRouter` o una copia de
+  `index.html` como `404.html`
+
+## Pendiente
+
+- [ ] Generar `public/og.png` (1200×630) para la preview al compartir el enlace
+- [ ] Reemplazar la URL canónica en `index.html` si cambia el dominio

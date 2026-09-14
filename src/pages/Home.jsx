@@ -1,108 +1,66 @@
-const texts = {
-  es: {
-    role: "Java Backend Trainee",
-    title: "Hola, soy Jhelson Yucra",
-    intro:
-      "Desarrollador enfocado en backend con Java y Spring Boot. Construyo APIs REST conectadas a bases de datos relacionales, aplicando arquitectura en capas, validaciones y manejo estructurado de errores. Este es mi portafolio técnico.",
-    whatIDoTitle: "Lo que hago",
-    whatIDoItems: [
-      "Construir APIs REST usando Spring Boot + JPA/Hibernate",
-      "Diseñar servicios backend con arquitectura en capas",
-      "Usar DTOs, validaciones y manejo de excepciones",
-      "Integrar bases de datos relacionales (MySQL, SQL Server, PostgreSQL)",
-      "Documentar APIs con Swagger / OpenAPI",
-      "Aplicar fundamentos de microservicios (modularidad, bajo acoplamiento)",
-      "Escribir tests básicos con JUnit",
-      "Conectar frontends (React) a APIs propias"
-    ]
-  },
-  en: {
-    role: "Java Backend Trainee",
-    title: "Hi, I'm Jhelson Yucra",
-    intro:
-      "Backend developer focused on Java and Spring Boot. I build REST APIs connected to relational databases, applying layered architecture, validation and structured error handling. This is my technical portfolio.",
-    whatIDoTitle: "What I Do",
-    whatIDoItems: [
-      "Build REST APIs using Spring Boot + JPA/Hibernate",
-      "Design backend services with layered architecture",
-      "Use DTOs, validation and exception handling",
-      "Integrate relational databases (MySQL, SQL Server, PostgreSQL)",
-      "Document APIs with Swagger / OpenAPI",
-      "Apply microservices fundamentals (modularity, low coupling)",
-      "Write basic automated tests with JUnit",
-      "Connect frontends (React) to custom APIs"
-    ]
-  }
-};
+import { Link } from "react-router-dom";
+import { useLang } from "../i18n/LangContext";
+import { stack, social } from "../i18n/texts";
 
-export default function Home({ lang }) {
-  const t = texts[lang];
+export default function Home() {
+  const { t } = useLang();
+  const h = t.home;
 
   return (
-    <section className="section home-two-columns">
-      {/* HERO */}
+    <section className="section home-grid">
       <div className="home-hero">
-        <p className="hero-role">{t.role}</p>
-        <h1 className="title">{t.title}</h1>
+        <p className="hero-role">
+          <span className="hero-dot" aria-hidden="true" />
+          {h.role}
+        </p>
 
-        <p className="intro">{t.intro}</p>
+        <h1 className="title">{h.title}</h1>
+        <p className="intro">{h.intro}</p>
 
         <div className="buttons">
+          <Link to="/projects" className="btn btn-primary">
+            {h.ctaProjects}
+          </Link>
           <a
-            href="https://github.com/JhelsonYucra"
+            href={social.github}
             target="_blank"
-            rel="noreferrer"
-            className="btn"
-          >
-            GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/jhelsonyucraaraca"
-            target="_blank"
-            rel="noreferrer"
+            rel="noreferrer noopener"
             className="btn btn-outline"
           >
-            LinkedIn
+            {h.ctaGithub}
+          </a>
+          <a
+            href={social.linkedin}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="btn btn-ghost"
+          >
+            {h.ctaLinkedin}
           </a>
         </div>
 
-        {/* badges */}
-        <div className="stack-badges">
-          <img
-            src="https://img.shields.io/badge/Java-%23ED8B00.svg?style=flat&logo=java&logoColor=white"
-            alt="Java"
-          />
-          <img
-            src="https://img.shields.io/badge/Spring_Boot-%236DB33F.svg?style=flat&logo=springboot&logoColor=white"
-            alt="Spring Boot"
-          />
-          <img
-            src="https://img.shields.io/badge/REST_APIs-%23007ACC.svg?style=flat"
-            alt="REST APIs"
-          />
-          <img
-            src="https://img.shields.io/badge/MySQL-%234479A1.svg?style=flat&logo=mysql&logoColor=white"
-            alt="MySQL"
-          />
-          <img
-            src="https://img.shields.io/badge/React-Basic-%2361DAFB.svg?style=flat&logo=react&logoColor=black"
-            alt="React basic"
-          />
-        </div>
-      </div>
-
-      {/* WHAT I DO */}
-      <div className="home-side">
-        <div className="card-block">
-          <h2 className="section-title">{t.whatIDoTitle}</h2>
-          <ul className="skills-list">
-            {t.whatIDoItems.map((item, i) => (
-              <li key={i}>{item}</li>
+        <div className="stack-block">
+          <h2 className="eyebrow">{h.stackTitle}</h2>
+          <ul className="stack-badges">
+            {stack.map((item) => (
+              <li key={item.label} className={`chip chip-${item.tone}`}>
+                {item.label}
+              </li>
             ))}
           </ul>
         </div>
       </div>
+
+      <aside className="home-side">
+        <div className="card-block">
+          <h2 className="section-title">{h.whatIDoTitle}</h2>
+          <ul className="skills-list">
+            {h.whatIDoItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </aside>
     </section>
   );
 }
-

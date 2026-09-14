@@ -1,45 +1,79 @@
-import { useState } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, NavLink, useLocation } from "react-router-dom";
+import { useLang } from "./i18n/LangContext";
 import Home from "./pages/Home";
 import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
 
 export default function App() {
-  const [lang, setLang] = useState("es"); // "es" o "en"
-
-  const toggleLang = () => {
-    setLang((prev) => (prev === "es" ? "en" : "es"));
-  };
+  const { lang, toggleLang, t } = useLang();
 
   return (
     <>
-      <nav className="navbar">
-        <div className="navbar-left">
-          <span className="logo">JY</span>
-          <span className="brand">Jhelson Yucra</span>
+      <a className="skip-link" href="#main">
+        {t.nav.skipToContent}
+      </a>
+
+      <ScrollToTop />
+
+      <header className="navbar">
+        <div className="navbar-inner">
+          <NavLink to="/" className="navbar-brand" aria-label="Jhelson Yucra">
+            <span className="logo" aria-hidden="true">
+              JY
+            </span>
+            <span className="brand">Jhelson Yucra</span>
+          </NavLink>
+
+          <nav className="navbar-nav" aria-label={t.nav.home}>
+            <NavLink to="/" end className="nav-link">
+              {t.nav.home}
+            </NavLink>
+            <NavLink to="/projects" className="nav-link">
+              {t.nav.projects}
+            </NavLink>
+            <NavLink to="/contact" className="nav-link">
+              {t.nav.contact}
+            </NavLink>
+
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={toggleLang}
+              aria-label={t.nav.toggleLabel}
+              title={t.nav.toggleLabel}
+            >
+              <span className={lang === "es" ? "is-active" : ""}>ES</span>
+              <span aria-hidden="true" className="lang-sep" />
+              <span className={lang === "en" ? "is-active" : ""}>EN</span>
+            </button>
+          </nav>
         </div>
+      </header>
 
-        <div className="navbar-right">
-          <Link to="/">{lang === "es" ? "Inicio" : "Home"}</Link>
-          <Link to="/projects">{lang === "es" ? "Proyectos" : "Projects"}</Link>
-          <Link to="/contact">{lang === "es" ? "Contacto" : "Contact"}</Link>
-
-          <button className="lang-toggle" onClick={toggleLang}>
-            {lang === "es" ? "EN" : "ES"}
-          </button>
-        </div>
-      </nav>
-
-      <main>
+      <main id="main">
         <Routes>
-          <Route path="/" element={<Home lang={lang} />} />
-          <Route path="/projects" element={<Projects lang={lang} />} />
-          <Route path="/contact" element={<Contact lang={lang} />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
       <footer className="footer">
-        © {new Date().getFullYear()} · Jhelson Yucra · Java Backend Trainee
+        <span>
+          © {new Date().getFullYear()} · Jhelson Yucra · {t.footer.role}
+        </span>
+        <span className="footer-meta">{t.footer.builtWith}</span>
       </footer>
     </>
   );

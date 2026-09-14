@@ -1,55 +1,69 @@
-const texts = {
-  es: {
-    title: "Contacto",
-    desc:
-      "Si deseas contactarme para prácticas, posiciones trainee o colaboración en proyectos, estos son mis datos:",
-    email: "Correo",
-    linkedin: "LinkedIn",
-    github: "GitHub"
-  },
-  en: {
-    title: "Contact",
-    desc:
-      "If you want to reach out for internships, trainee roles or collaboration on projects, here are my details:",
-    email: "Email",
-    linkedin: "LinkedIn",
-    github: "GitHub"
-  }
-};
+import { useState } from "react";
+import { useLang } from "../i18n/LangContext";
+import { social } from "../i18n/texts";
 
-export default function Contact({ lang }) {
-  const t = texts[lang];
+export default function Contact() {
+  const { t } = useLang();
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(social.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // El portapapeles puede no estar disponible (http, permisos).
+      // El mailto: de al lado sigue funcionando, así que no hay que
+      // mostrar ningún error al visitante.
+    }
+  };
 
   return (
     <section className="section">
-      <h2 className="section-title">{t.title}</h2>
-      <p className="section-description">{t.desc}</p>
+      <header className="section-head">
+        <h1 className="section-title section-title-lg">{t.contact.title}</h1>
+        <p className="section-description">{t.contact.desc}</p>
+      </header>
 
-      <div className="contact-info">
-        <p>
-          <strong>{t.email}:</strong> jhelson.jyucra@gmail.com
-        </p>
-        <p>
-          <strong>{t.linkedin}:</strong>{" "}
-          <a
-            href="https://www.linkedin.com/in/jhelsonyucraaraca"
-            target="_blank"
-            rel="noreferrer"
-          >
-            /in/jhelsonyucraaraca
-          </a>
-        </p>
-        <p>
-          <strong>{t.github}:</strong>{" "}
-          <a
-            href="https://github.com/JhelsonYucra"
-            target="_blank"
-            rel="noreferrer"
-          >
-            github.com/JhelsonYucra
-          </a>
-        </p>
-      </div>
+      <ul className="contact-list">
+        <li className="contact-row">
+          <span className="contact-label">{t.contact.email}</span>
+          <span className="contact-value">
+            <a href={`mailto:${social.email}`}>{social.email}</a>
+            <button
+              type="button"
+              className="copy-btn"
+              onClick={copyEmail}
+              aria-live="polite"
+            >
+              {copied ? t.contact.copied : t.contact.copy}
+            </button>
+          </span>
+        </li>
+
+        <li className="contact-row">
+          <span className="contact-label">{t.contact.linkedin}</span>
+          <span className="contact-value">
+            <a href={social.linkedin} target="_blank" rel="noreferrer noopener">
+              {social.linkedinHandle}
+            </a>
+          </span>
+        </li>
+
+        <li className="contact-row">
+          <span className="contact-label">{t.contact.github}</span>
+          <span className="contact-value">
+            <a href={social.github} target="_blank" rel="noreferrer noopener">
+              {social.githubHandle}
+            </a>
+          </span>
+        </li>
+
+        <li className="contact-row">
+          <span className="contact-label">{t.contact.location}</span>
+          <span className="contact-value">{t.contact.locationValue}</span>
+        </li>
+      </ul>
     </section>
   );
 }
